@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Password Score & Progress</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: center;
+        }
+        h2 { color: #333; margin-bottom: 25px; }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        input:focus { border-color: #007bff; }
+
+        /* The Percentage Bar */
+        .progress-container {
+            background: #eee;
+            height: 12px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            display: none; /* Hidden until Enter is pressed */
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .result-info {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 20px;
+            visibility: hidden; /* Hidden until Enter is pressed */
+        }
+
+        .hint { font-size: 12px; color: #888; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Password Strength</h2>
+    
+    <input type="password" id="passInput" placeholder="Type and press Enter..." onkeydown="handleKeyPress(event)">
+    
+    <div class="progress-container" id="barBox">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div class="result-info" id="infoBox">
+        <span id="strengthText">Strength: None</span>
+        <span id="percentageText">0%</span>
+    </div>
+
+    <p class="hint">Press <b>Enter</b> to calculate score</p>
+</div>
+
+<script>
+    // This function catches the 'Enter' key press
+    function handleKeyPress(event) {
+        if (event.key === "Enter") {
+            calculateStrength();
+        }
+    }
+
+    function calculateStrength() {
+        let pass = document.getElementById("passInput").value;
+        let bar = document.getElementById("progress-bar");
+        let barBox = document.getElementById("barBox");
+        let infoBox = document.getElementById("infoBox");
+        let sText = document.getElementById("strengthText");
+        let pText = document.getElementById("percentageText");
+
+        if (pass.length === 0) {
+            alert("Please type a password first!");
+            return;
+        }
+
+        // Make the results visible
+        barBox.style.display = "block";
+        infoBox.style.visibility = "visible";
+
+        let score = 0;
+
+        // Logic (Control Structures)
+        score += pass.length * 6; // Length score
+        if (/[0-9]/.test(pass)) score += 10; // Contains numbers
+        if (/[A-Z]/.test(pass)) score += 10; // Contains uppercase
+        if (/[^A-Za-z0-9]/.test(pass)) score += 20; // Contains symbols
+
+        if (score > 100) score = 100;
+
+        // Update Percentage and Bar
+        pText.innerText = score + "%";
+        bar.style.width = score + "%";
+
+        // Strength Logic (If-Else)
+        if (score < 40) {
+            sText.innerText = "Strength: Weak 🔴";
+            sText.style.color = "red";
+            bar.style.backgroundColor = "red";
+        } else if (score < 80) {
+            sText.innerText = "Strength: Medium 🟠";
+            sText.style.color = "orange";
+            bar.style.backgroundColor = "orange";
+        } else {
+            sText.innerText = "Strength: Strong 🟢";
+            sText.style.color = "green";
+            bar.style.backgroundColor = "green";
+        }
+    }
+</script>
+
+</body>
+</html>
